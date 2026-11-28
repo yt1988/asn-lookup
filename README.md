@@ -71,7 +71,8 @@ The Worker reads only these static files; a request parses one or two small shar
 
 ```
 GET /api/me                 your own address
-GET /api/ip/<address>       the AS announcing it, the prefix, the range
+GET /api/ip/<address>       the AS announcing it, the prefix, the range; an address nothing announces
+                            (withdrawn space) answers with the registry block it was allocated from
 GET /api/as/<asn>           the AS's record with every prefix
 GET /api/rdap/as/<asn>      the registry record (RDAP)
 GET /api/rdap/ip/<address>  the registry record and reverse DNS

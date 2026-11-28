@@ -51,6 +51,11 @@ test("an address page", () => {
   assert.equal(r.robots, "noindex, follow");   // address and prefix pages stay out of the index
   const p = ipPage({ T: T("en"), lang: "en", site, hit: { ip: "10.0.0.1", private: true } });
   assert.match(p.main, /private or reserved/);
+  // nothing announces it any more, but the registry that allocated the block still is an answer
+  const u = ipPage({ T: T("en"), lang: "en", site, hit: { ip: "93.184.215.14" }, alloc: { rir: "RIPE", day: "2008-06-02" } });
+  assert.match(u.main, /No network announces this address/);
+  assert.match(u.main, /RIPE/);
+  assert.match(u.main, /2008-06-02/);
 });
 
 test("names and holders are escaped", () => {

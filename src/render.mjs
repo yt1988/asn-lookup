@@ -341,13 +341,14 @@ export function ipPage({ T, lang, site, hit, host, meta, alloc }) {
   const title = hit.asn ? fill(T("ip_title"), { ip, as, name }).replace(/\s+/g, " ") : fill(T("ip_title_none"), { ip });
   const desc = hit.asn ? fill(T("ip_desc"), { ip, as, name: hit.rec && hit.rec.h || name, cc: cc ? fill(T("as_desc_cc"), { cc }) : "", pfx: hit.pfx || hit.range || "" })
     : T(hit.private ? "ip_private" : "ip_none");
+  const allocRow = alloc ? [[T("k_alloc"), esc(alloc.rir) + (alloc.day ? ` <span class="m mono">· ${esc(alloc.day)}</span>` : "")]] : [];
   const rows = hit.asn ? [
     [T("k_as"), asLink(home, hit.asn, name, hit.rec && hit.rec.cc)],
     [T("k_pfx"), hit.pfx ? `<span class="mono">${esc(hit.pfx)}</span>` : "–"],
     [T("k_range"), `<span class="mono">${esc(hit.range || "–")}</span>`],
     [T("k_ascc"), hit.rec && hit.rec.cc ? `${flag(hit.rec.cc)} ${esc(cc)}` : "–"],
-    ...(alloc ? [[T("k_alloc"), esc(alloc.rir) + (alloc.day ? ` <span class="m mono">· ${esc(alloc.day)}</span>` : "")]] : []),
-  ] : [];
+    ...allocRow,
+  ] : allocRow;   // nothing announces it: the registry that allocated the block is what there is to say
   const live = hit.private ? [] : [[T("k_net"), SKL, ' data-r="net"'], [T("k_org"), SKL, ' data-r="org"'], [T("k_ptr"), SKL, ' data-r="ptr"'], [T("k_abuse"), SKL, ' data-r="abuse"'],
     // the announced prefix's history (history/), filled in or taken away by src/app.js
     ...(hit.asn && hit.pfx ? [[T("k_rpki"), SKL, ' data-h="rpki"'], [T("k_seen"), SKL, ' data-h="seen"']] : [])];

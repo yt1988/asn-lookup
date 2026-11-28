@@ -496,7 +496,8 @@ export default {
     if ((m = /^\/api\/ip\/(.+)$/.exec(p))) {
       const hit = await lookup(env, o, m[1]);
       if (!hit) return json({ error: "not an IP address" }, 400);
-      return cached(request, ctx, () => slim(hit), 3600);
+      // an address in withdrawn space: the registry that allocated its block is still an answer
+      return cached(request, ctx, async () => slim(hit, null, hit.asn || hit.private ? null : await allocOf(env, o, hit.ip)), 3600);
     }
     if ((m = /^\/api\/as\/(?:as)?(\d{1,10})$/i.exec(p))) {
       const asn = +m[1], rec = await asRec(env, o, asn);
@@ -641,11 +642,14 @@ export default {
   },
 };
 
-// the JSON answer for an address
-function slim(hit, ip) {
+// the JSON answer for an address. An address no network announces has no ASN, no name and no country — but its block
+// still belongs to a registry, and `allocated` says which one and when, so an answer is never all nulls for an address
+// that merely sits in withdrawn space (93.184.208.0/20, 2606:2800::/32).
+function slim(hit, ip, alloc) {
   if (!hit) return { ip: ip || null, error: "not an IP address" };
   const r = hit.rec || {};
   return { ip: hit.ip, private: hit.private || undefined, asn: hit.asn || null, name: hit.asn ? knownName(hit.asn, "en") || r.h || null : null,
     holder: r.n || null, cc: r.cc || null, prefix: hit.pfx || null, range: hit.range || null,
-    assigned: r.d || null, shared: r.mo || 0, n4: r.n4 || 0, n6: r.n6 || 0 };
+    assigned: r.d || null, shared: r.mo || 0, n4: r.n4 || 0, n6: r.n6 || 0,
+    ...(!hit.asn && alloc ? { allocated: { rir: alloc.rir, day: dayStr(alloc.day) } } : {}) };
 }
