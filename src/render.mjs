@@ -145,7 +145,9 @@ export function asPage({ T, lang, site, asn, rec, meta }) {
   const n4 = rec.n4 || 0, n6 = rec.n6 || 0;
   const v4 = F.count(T, "n_pfx", n4) + " · " + F.count(T, "n_addr", rec.c4 || 0, true), v6 = F.count(T, "n_pfx", n6) + " · " + F.count(T, "n_48", rec.c6 || 0, true);
   const title = fill(T("as_title"), { as, name: known && rec.h && known !== rec.h ? P(known, rec.h) : name }).replace(/\s+/g, " ").trim();
-  const desc = fill(T("as_desc"), { as, name: holder || name, cc: cc ? fill(T("as_desc_cc"), { cc }) : "", p4: F.count(T, "n_pfx4", n4), p6: F.count(T, "n_pfx6", n6) });
+  // the description names the network by its well-known name alone, not also by its registry handle: the handle is on
+  // the page, and "Amazon (AWS)（AMAZON-02）" only crowds out the sentence that says what the page answers
+  const desc = fill(T("as_desc"), { as, name: known || holder || name, cc: cc ? fill(T("as_desc_cc"), { cc }) : "", p4: F.count(T, "n_pfx4", n4), p6: F.count(T, "n_pfx6", n6) });
   const lead = ((rec.r ? fill(T("as_lead"), { as, holder: esc(holder || name), rir: rec.r }) : "") + " " +
     (routed && (n4 || n6) ? fill(T("as_lead_r"), { p4: F.count(T, "n_pfx4", n4), p6: F.count(T, "n_pfx6", n6), a4: F.count(T, "n_addr", rec.c4 || 0, true) }) : T("as_lead_none")))
     .replace(/([）」。])\s+/g, "$1").replace(CJK_SP, "$1");   // no space after a full-width bracket or stop, or between two CJK characters

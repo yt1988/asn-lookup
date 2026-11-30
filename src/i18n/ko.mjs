@@ -60,7 +60,7 @@ export default {
   v_none: "광고 안 함",
 
   as_title: "{as} {name} - ASN 조회",
-  as_desc: "{as}({name}{cc}): {p4}, {p6}. 전체 IP 대역 목록, 상위 네트워크, 같은 회사의 다른 AS 번호를 확인하세요.",
+  as_desc: "{as}({name}{cc}): {p4}, {p6}. IP 소속 네트워크, 규모, 상위·하위, 같은 기관의 다른 AS 번호를 확인하세요.",
   as_desc_cc: ", {cc}",
   as_lead: "{holder}의 인터넷 네트워크 번호(ASN)는 {as}이며, {rir}에서 할당했어요.",
   as_lead_r: "현재 {p4}({a4})와 {p6}를 인터넷에 광고하고 있어요. 즉, 이 주소들로 가는 트래픽은 이 네트워크로 전달돼요.",

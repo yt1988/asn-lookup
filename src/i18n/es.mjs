@@ -60,7 +60,7 @@ export default {
   v_none: "Sin anunciar",
 
   as_title: "{as} {name} – Consulta ASN",
-  as_desc: "{as} ({name}{cc}): {p4} y {p6}. Consulta la lista completa de prefijos, sus proveedores de tránsito y los demás ASN del mismo titular.",
+  as_desc: "{as} ({name}{cc}): {p4} y {p6}. Averigua de qué red es una IP, su tamaño, sus tránsitos y otros ASN del titular.",
   as_desc_cc: ", {cc}",
   as_lead: "{as} es el número de red (ASN) de {holder} en internet, asignado por {rir}.",
   as_lead_r: "Ahora anuncia {p4} ({a4}) y {p6}; es decir, el tráfico dirigido a esas direcciones llega a esta red.",

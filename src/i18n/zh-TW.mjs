@@ -60,7 +60,7 @@ export default {
   v_none: "未宣告",
 
   as_title: "{as} {name} - ASN 查詢",
-  as_desc: "{as}（{name}{cc}）：{p4}、{p6}。查看完整的網段清單、上游，以及同一家的其他 AS 號碼。",
+  as_desc: "{as}（{name}{cc}）：{p4}、{p6}。查 IP 歸屬、網路規模與上下游，以及同機構其他 AS 號的關係。",
   as_desc_cc: "，{cc}",
   as_lead: "{as} 是 {holder} 在網際網路上的網路編號（ASN），由 {rir} 分配。",
   as_lead_r: "它目前對外宣告 {p4}（共 {a4}）和 {p6}，也就是說，送往這些位址的流量都會交給這個網路。",

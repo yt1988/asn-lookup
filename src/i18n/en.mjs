@@ -60,7 +60,7 @@ export default {
   v_none: "Not announced",
 
   as_title: "{as} {name} – ASN lookup",
-  as_desc: "{as} ({name}{cc}): {p4} and {p6}. See the full prefix list, its upstreams and its owner's other ASNs.",
+  as_desc: "{as} ({name}{cc}): {p4} and {p6}. See which network an IP belongs to, its size, upstreams and sibling ASNs.",
   as_desc_cc: ", {cc}",
   as_lead: "{as} is the network number (ASN) of {holder}, assigned by {rir}.",
   as_lead_r: "It announces {p4} ({a4}) and {p6}, which means traffic for those addresses is sent to this network.",

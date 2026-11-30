@@ -60,7 +60,7 @@ export default {
   v_none: "Nicht angekündigt",
 
   as_title: "{as} {name} – ASN-Abfrage",
-  as_desc: "{as} ({name}{cc}): {p4} und {p6}. Mit vollständiger Präfixliste, Upstreams und den übrigen ASNs desselben Inhabers.",
+  as_desc: "{as} ({name}{cc}): {p4} und {p6}. Zeigt, zu welchem Netz eine IP gehört, seine Größe, Upstreams und weitere ASN.",
   as_desc_cc: ", {cc}",
   as_lead: "{as} ist die Netznummer (ASN) von {holder} im Internet, vergeben von {rir}.",
   as_lead_r: "Das Netz kündigt derzeit {p4} ({a4}) und {p6} an. Das heißt: Datenverkehr an diese Adressen wird zu diesem Netz geleitet.",

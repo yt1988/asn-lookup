@@ -60,7 +60,7 @@ export default {
   v_none: "Non annoncé",
 
   as_title: "{as} {name} – Recherche ASN",
-  as_desc: "{as} ({name}{cc}) : {p4} et {p6}. Consultez la liste complète des préfixes, les réseaux en amont et les autres ASN du même titulaire.",
+  as_desc: "{as} ({name}{cc}) : {p4} et {p6}. Découvrez le réseau d'une IP, sa taille, ses amonts et les autres ASN du titulaire.",
   as_desc_cc: ", {cc}",
   as_lead: "{as} est le numéro de réseau (ASN) de {holder} sur internet, attribué par {rir}.",
   as_lead_r: "Ce réseau annonce actuellement {p4} ({a4}) et {p6} : le trafic destiné à ces adresses est donc acheminé vers ce réseau.",
