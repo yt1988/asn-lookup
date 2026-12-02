@@ -2,8 +2,8 @@
 
 The Worker renders every AS and address page on request, and the live parts of a page (RDAP, neighbours, the routing
 history) are fetched when the page opens. Both are cached, because on asn.1ms.dog 92% of the requests are HTML pages
-asked for once — mostly crawlers walking the ~124,000 AS pages in the sitemaps — and the same handful of pages are
-asked for again and again by everyone else.
+asked for once — mostly crawlers walking the AS pages the sitemaps list (about 87,000 ASes that announce something;
+each entry carries all ten languages) — and the same handful of pages are asked for again and again by everyone else.
 
 This page is the design and the measurements behind it. The code is `src/worker.js`; `test/worker.test.mjs` pins the
 rules.
