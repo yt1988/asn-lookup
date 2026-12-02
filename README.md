@@ -69,6 +69,9 @@ The Worker reads only these static files; a request parses one or two small shar
 
 ## API
 
+These endpoints belong to the Worker in this repository: they are what a self-hosted deployment answers, not a public
+API of `asn.1ms.dog` (the 1ms.dog instance is a demo — rate-limited, and it refuses automated clients).
+
 ```
 GET /api/me                 your own address
 GET /api/ip/<address>       the AS announcing it, the prefix, the range; an address nothing announces

@@ -9,7 +9,10 @@
 - Home: https://asn.1ms.dog/ (also /zh-cn/, /zh-tw/, /ja/, /ko/, /es/, /fr/, /de/, /pt/, /ru/)
 - An AS: https://asn.1ms.dog/AS4134 (every language: https://asn.1ms.dog/zh-cn/AS4134 …)
 - An address or prefix: https://asn.1ms.dog/ip/8.8.8.8, https://asn.1ms.dog/ip/1.0.0.0/24
-- JSON: https://asn.1ms.dog/api/as/4134 (record with every prefix), https://asn.1ms.dog/api/ip/8.8.8.8 (AS and prefix), https://asn.1ms.dog/api/me (your own address)
+- JSON: these endpoints belong to the open-source project (https://github.com/yt1988/asn-lookup) and are available
+  when you deploy it yourself: /api/as/<asn> (the record with every prefix), /api/ip/<address> (AS and prefix),
+  /api/me (your own address). They are not a public API: the 1ms.dog instance is a demo, rate-limited, and it
+  refuses automated clients.
 - Source code: https://github.com/yt1988/asn-lookup
 
 - More 1ms.dog tools: https://1ms.dog/

@@ -100,7 +100,10 @@ export async function build({ check = false } = {}) {
 - Home: ${SITE}/ (also ${LANGS.slice(1).map(([, s]) => "/" + s + "/").join(", ")})
 - An AS: ${SITE}/AS4134 (every language: ${SITE}/zh-cn/AS4134 …)
 - An address or prefix: ${SITE}/ip/8.8.8.8, ${SITE}/ip/1.0.0.0/24
-- JSON: ${SITE}/api/as/4134 (record with every prefix), ${SITE}/api/ip/8.8.8.8 (AS and prefix), ${SITE}/api/me (your own address)
+- JSON: these endpoints belong to the open-source project (https://github.com/yt1988/asn-lookup) and are available
+  when you deploy it yourself: /api/as/<asn> (the record with every prefix), /api/ip/<address> (AS and prefix),
+  /api/me (your own address). They are not a public API: the 1ms.dog instance is a demo, rate-limited, and it
+  refuses automated clients.
 - Source code: https://github.com/yt1988/asn-lookup
 
 - More 1ms.dog tools: https://1ms.dog/
