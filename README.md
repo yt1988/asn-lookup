@@ -42,7 +42,7 @@ Every AS page is rendered on the server, complete in the HTML, in 10 languages, 
 | [RIPE NCC RIS](https://ris.ripe.net/) (riswhoisdump) | the prefixes each AS announces; a prefix counts when at least 10 RIS peers see it | at build |
 | [iptoasn.com](https://iptoasn.com/) (PDDL, public domain) | address to AS | at build |
 | RIPE NCC [asn.txt](https://ftp.ripe.net/ripe/asnames/asn.txt) | every allocated AS number's name and country | at build |
-| The five RIRs' delegated-extended files | registry, allocation date, and AS numbers of the same holder | at build |
+| The five RIRs' delegated-extended files | registry, allocation date, and AS numbers of the same holder | at build (each registry's own site, then RIPE's byte-identical mirror of all five) |
 | RDAP (rdap.arin.net, redirecting to the right RIR) | organization, abuse e-mail, last change | when a page opens, cached a day |
 | [RIPEstat](https://stat.ripe.net/) asn-neighbours | upstreams, downstreams, peers | when a page opens, cached a day |
 | RIPE RIS and [rpki-client](https://www.rpki-client.org/)'s VRPs, kept day by day by [history/](history/) on the 1ms.dog server | routing history, RPKI, and the `/today` figures | once a day (03:40 UTC) |

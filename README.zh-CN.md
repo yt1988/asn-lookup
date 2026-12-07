@@ -42,7 +42,7 @@ AS 页面还有一条健康度：RPKI 覆盖率、按严格校验（RFC 6811）�
 | [RIPE NCC RIS](https://ris.ripe.net/)（riswhoisdump） | 每个 AS 宣告的前缀；至少 10 个 RIS 对等点看得到才算 | 构建时 |
 | [iptoasn.com](https://iptoasn.com/)（PDDL 公有领域） | 地址到 AS 的对应 | 构建时 |
 | RIPE NCC [asn.txt](https://ftp.ripe.net/ripe/asnames/asn.txt) | 每个已分配 AS 号的名称和国家 | 构建时 |
-| 五大 RIR 的 delegated-extended 文件 | 分配机构、分配日期，以及同一持有者的 AS 号 | 构建时 |
+| 五大 RIR 的 delegated-extended 文件 | 分配机构、分配日期，以及同一持有者的 AS 号 | 构建时（先取各 RIR 官网，失败再取 RIPE 上逐字节相同的镜像） |
 | RDAP（经 rdap.arin.net 跳转到对应 RIR） | 注册组织、滥用投诉邮箱、更新日期 | 打开页面时，缓存一天 |
 | [RIPEstat](https://stat.ripe.net/) asn-neighbours | 上游、下游、对等 | 打开页面时，缓存一天 |
 | RIPE RIS 和 [rpki-client](https://www.rpki-client.org/) 的 VRP，由 1ms.dog 服务器上的 [history/](history/) 每天记一次 | 路由历史、RPKI，以及 `/today` 的数字 | 每天一次（UTC 03:40） |

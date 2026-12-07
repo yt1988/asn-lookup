@@ -42,33 +42,89 @@ const RIRS = ["APNIC", "RIPE", "ARIN", "LACNIC", "AFRINIC"];
 // words that name no network: left out of the search index (the token index would only return noise)
 const STOP = new Set(("the of and for inc ltd llc corp co company gmbh bv sa srl pty plc limited holdings group services service as").split(" "));
 
+// Each source has one address or more: a mirror is worth more than another knock on the same door when a transfer is
+// cut off (2026-12-06: all three attempts at the ripencc delegated file were cut off at ftp.ripe.net; RIPE mirrors the
+// other four registries' files byte for byte, so theirs is their fallback). ripencc's own file has no other home, so a
+// cut transfer there is continued with a Range request instead (see download()).
+const RIPE_STATS = r => `https://ftp.ripe.net/pub/stats/${r}/delegated-${r}-extended-latest`;
 const SOURCES = {
-  ip2asn: "https://iptoasn.com/data/ip2asn-combined.tsv.gz",
-  asnames: "https://ftp.ripe.net/ripe/asnames/asn.txt",
-  ris4: "https://www.ris.ripe.net/dumps/riswhoisdump.IPv4.gz",
-  ris6: "https://www.ris.ripe.net/dumps/riswhoisdump.IPv6.gz",
-  apnic: "https://ftp.apnic.net/stats/apnic/delegated-apnic-extended-latest",
-  ripencc: "https://ftp.ripe.net/pub/stats/ripencc/delegated-ripencc-extended-latest",
-  arin: "https://ftp.arin.net/pub/stats/arin/delegated-arin-extended-latest",
-  lacnic: "https://ftp.lacnic.net/pub/stats/lacnic/delegated-lacnic-extended-latest",
-  afrinic: "https://ftp.afrinic.net/pub/stats/afrinic/delegated-afrinic-extended-latest",
+  ip2asn: ["https://iptoasn.com/data/ip2asn-combined.tsv.gz"],
+  asnames: ["https://ftp.ripe.net/ripe/asnames/asn.txt"],
+  ris4: ["https://www.ris.ripe.net/dumps/riswhoisdump.IPv4.gz"],
+  ris6: ["https://www.ris.ripe.net/dumps/riswhoisdump.IPv6.gz"],
+  apnic: ["https://ftp.apnic.net/stats/apnic/delegated-apnic-extended-latest", RIPE_STATS("apnic")],
+  ripencc: [RIPE_STATS("ripencc")],
+  arin: ["https://ftp.arin.net/pub/stats/arin/delegated-arin-extended-latest", RIPE_STATS("arin")],
+  lacnic: ["https://ftp.lacnic.net/pub/stats/lacnic/delegated-lacnic-extended-latest", RIPE_STATS("lacnic")],
+  afrinic: ["https://ftp.afrinic.net/pub/stats/afrinic/delegated-afrinic-extended-latest", RIPE_STATS("afrinic")],
 };
+// the five delegated files are 1–18 MB each: a few at a time, so nine connections do not compete for the same bandwidth
+const RIR_IDS = ["apnic", "ripencc", "arin", "lacnic", "afrinic"];
+
+// One request, read as it arrives: a transfer cut off in the middle leaves the bytes it already gave, which is exactly
+// what a Range request can ask for the rest of. `append` says the body belongs after `from`; `total` is the file's size
+// once the server has stated it; `err` is set when the stream was cut.
+async function pull(url, { ua, timeout, from }) {
+  const headers = { "User-Agent": ua };
+  if (from) headers.Range = `bytes=${from}-`;
+  const r = await fetch(url, { headers, signal: AbortSignal.timeout(timeout) });
+  if (!r.ok) throw new Error("HTTP " + r.status);
+  const cr = /^bytes (\d+)-\d+\/(\d+)$/.exec(r.headers.get("content-range") || "");
+  if (cr && +cr[1] !== from) throw new Error(`the range answers from ${cr[1]}, not ${from}`);
+  const total = cr ? +cr[2] : from ? null : Number(r.headers.get("content-length")) || null;
+  const append = !!(from && cr);      // a 200 to a Range request sent the whole file again: start over rather than double it
+  const chunks = [];
+  let err = null;
+  try { if (r.body) for await (const c of r.body) chunks.push(Buffer.from(c)); } catch (e) { err = e; }
+  return { body: Buffer.concat(chunks), total, append, err };
+}
+
+// Each address in turn, four attempts in all, a failure waiting 3, 6 and 12 seconds: a busy server gets time before we
+// knock again, one that is down does not use up every attempt, and the error keeps the last reason. A transfer cut off
+// mid-body is continued from where it stopped (Range), 3 times, before that attempt is given up (2026-12-06: RIPE
+// dropped the 18 MB ripencc file 98 s in, on every attempt; RIPE's ftp serves ranges and a resumed file hashes the same).
+export async function download(urls, { tries = 4, backoff = 3000, timeout = 180e3, ua = UA, resumes = 3 } = {}) {
+  let last = "no address to try";
+  for (let i = 0; i < tries; i++) {
+    const url = urls[i % urls.length];
+    let got = Buffer.alloc(0);        // what this address has given so far
+    try {
+      for (let k = 0; ; k++) {
+        const p = await pull(url, { ua, timeout, from: got.length });
+        got = p.append ? Buffer.concat([got, p.body]) : p.body;
+        // a cut stream is only the whole file when it was cut exactly at the stated end; a chunked response states no
+        // end, so a cut there would hand back a short file as if it were complete — fail instead (2026-12-07)
+        if (p.err && !p.total) throw new Error(`stream cut at ${got.length} bytes and the server did not state a length`);
+        const size = p.total ?? got.length;
+        if (got.length === size) return got;
+        const why = p.err ? p.err.message : "the server stopped early";
+        if (!got.length || k >= resumes) throw new Error(`stopped at ${got.length} of ${size} bytes (${why})`);
+        await new Promise(ok => setTimeout(ok, Math.min(backoff * 2 ** k, 12000)));
+      }
+    } catch (e) {
+      last = `${url}: ${e.message}`;
+      if (i + 1 < tries) await new Promise(ok => setTimeout(ok, backoff * 2 ** i));
+    }
+  }
+  throw new Error(last);
+}
+
+// at most n calls of fn running at once; results keep the order of items
+export async function pool(items, n, fn) {
+  const out = new Array(items.length);
+  let next = 0;
+  await Promise.all(Array.from({ length: Math.min(n, items.length) }, async () => {
+    while (next < items.length) { const i = next++; out[i] = await fn(items[i]); }
+  }));
+  return out;
+}
 
 async function get(id) {
   const f = new URL(id, cache);
   try { if (Date.now() - (await stat(f)).mtimeMs < 86400e3) return await readFile(f); } catch (e) {}
-  for (let i = 0; ; i++) {
-    try {
-      const r = await fetch(SOURCES[id], { headers: { "User-Agent": UA }, signal: AbortSignal.timeout(180e3) });
-      if (!r.ok) throw new Error("HTTP " + r.status);
-      const b = Buffer.from(await r.arrayBuffer());
-      await mkdir(cache, { recursive: true }); await writeFile(f, b);
-      return b;
-    } catch (e) {
-      if (i >= 2) throw new Error(`${SOURCES[id]}: ${e.message}`);
-      await new Promise(ok => setTimeout(ok, 3000 * (i + 1)));
-    }
-  }
+  const b = await download(SOURCES[id]);
+  await mkdir(cache, { recursive: true }); await writeFile(f, b);
+  return b;
 }
 
 // "4134 CHINANET-BACKBONE No.31,Jin-rong Street, CN" → { h: "CHINANET-BACKBONE", n: "No.31,Jin-rong Street", cc: "CN" }
@@ -83,7 +139,9 @@ export function parseName(s) {
 
 export async function build() {
   const t0 = Date.now();
-  const [tsvGz, names, ris4, ris6, ...dele] = await Promise.all(["ip2asn", "asnames", "ris4", "ris6", "apnic", "ripencc", "arin", "lacnic", "afrinic"].map(get));
+  // the four small files go at once; the five registry files, the big ones, three at a time (2026-12-06)
+  const [tsvGz, names, ris4, ris6] = await Promise.all(["ip2asn", "asnames", "ris4", "ris6"].map(get));
+  const dele = await pool(RIR_IDS, 3, get);
   console.log(`downloaded in ${((Date.now() - t0) / 1000).toFixed(1)}s`);
 
   const AS = new Map();       // asn → record
@@ -360,7 +418,7 @@ export async function build() {
   const at = new Date().toISOString();
   await writeFile(new URL("data/moas.json", pub), JSON.stringify({ all: moasCount, day: at.slice(0, 10), list: moasList }));
   await writeFile(new URL("data/meta.json", pub), JSON.stringify({ at, announced: announced.length, listed: listed.length, pages: pages.length, numbers: pages.length, ranges: rows,
-    moas: moasCount, countries: ccMap.size, words: find.size, sources: SOURCES }));
+    moas: moasCount, countries: ccMap.size, words: find.size, sources: Object.fromEntries(Object.entries(SOURCES).map(([k, v]) => [k, v[0]])) }));
 
   // sitemaps: the language pages with their alternates, then one entry per AS that announces something — the default
   // language's URL carrying all ten languages as alternates (25,000 entries a file at most, one file set for the site)
