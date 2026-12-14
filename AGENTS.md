@@ -73,7 +73,7 @@ DATA_URL:http://127.0.0.1:<port>` (the Worker looks in its `/asn/` part).
 
 ## The routing history, self-hosted
 
-It needs a Linux machine with systemd and about 200 MB of memory and 1 GB of disk for it, and a way to publish a
+It needs a Linux machine with systemd, a 320 MB memory limit and 1 GB of disk for it, and a way to publish a
 directory read-only over HTTPS (any web server; the Worker fetches the files and keeps each until 04:30 UTC).
 
 1. **A user and directories**
@@ -98,9 +98,9 @@ directory read-only over HTTPS (any web server; the Worker fetches the files and
    ```
    and upload it to `/opt/<app>/asn-history`, owned by root, mode 755.
 3. **The service and timer**: `history/1ms-asn-history.service` and `.timer` are 1ms.dog's; copy them under your own
-   names and change `User`, `Group`, the paths in `ExecStart` and `ReadWritePaths`. Keep `MemoryMax=200M`,
-   `GOMEMLIMIT=120MiB` and `StandardOutput=null` (only errors reach the journal). The timer's time must be before
-   04:30 UTC, when the Worker lets its copies go.
+   names and change `User`, `Group`, the paths in `ExecStart` and `ReadWritePaths`. Keep `MemoryMax=320M`,
+   `GOMEMLIMIT=200MiB` and `StandardOutput=null` (only errors reach the journal); the 730-day retention is what needs
+   the higher ceiling. The timer's time must be before 04:30 UTC, when the Worker lets its copies go.
 4. `systemctl daemon-reload && systemctl enable --now <name>.timer`, then `systemctl start <name>` for a first run.
 5. **Publish** `/srv/<data-dir>/` read-only at `https://<data-host>/<path>/asn/` with CORS
    (`Access-Control-Allow-Origin: *`) and a short cache, and set `DATA_URL = "https://<data-host>/<path>"` (the Worker

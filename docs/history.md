@@ -46,7 +46,7 @@ What `history/` does and the files it writes are in [history/README.md](../histo
 
 ## Memory, measured
 
-The program's limit is 200 MB. The process's own peak (VmHWM), on 1.41 million routes and 1.03 million VRPs:
+The service's limit is 320 MB. The process's own peak (VmHWM), on 1.41 million routes and 1.03 million VRPs:
 
 | Version | First day | Second day (with a history to merge) |
 |---|---|---|
@@ -64,9 +64,9 @@ What made the difference:
   the history and merge. The VRPs and the history are never in memory together.
 - **No gob.** gob encodes a value whole in memory before writing it; the state is now a plain binary stream (20 bytes
   a route), read straight into a slice of the right size.
-- `GOMEMLIMIT=120MiB` makes the collector work harder near the top. systemd's "memory peak" for the service reads
-  200M because it counts the page cache of the downloads and the files written; that cache is given back, the
-  process itself is the figure above.
+- `GOMEMLIMIT=200MiB` makes the collector work harder near the top; `MemoryMax=320M` leaves room for the 730-day
+  retention (about 215 MB estimated at the end). systemd's "memory peak" for the service also counts the page cache
+  of the downloads and the files written; that cache is given back, the process itself is the figure above.
 
 ## How long to keep routes that went away: the estimate
 

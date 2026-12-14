@@ -10,9 +10,10 @@ User=1ms-asn
 Group=1ms-asn
 ExecStart=/opt/1ms/asn/asn-history -state /var/lib/1ms-asn-history -out /srv/1ms-data/asn
 StateDirectory=1ms-asn-history
-# about 150 MB at most on its own (the second day of a 1.4-million-route history); the Go heap kept under 120 MiB
-Environment=GOMEMLIMIT=120MiB
-MemoryMax=200M
+# about 150 MB today (the second day of a 1.4-million-route history); 730-day retention is estimated at ~215 MB at the
+# end, so the ceiling is 320 MB; the Go heap kept under 200 MiB
+Environment=GOMEMLIMIT=200MiB
+MemoryMax=320M
 TimeoutStartSec=40min
 Nice=10
 IOSchedulingClass=idle
